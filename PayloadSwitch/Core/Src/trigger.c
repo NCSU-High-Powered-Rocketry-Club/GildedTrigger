@@ -12,6 +12,7 @@
 #define LANDED_THRESHOLD 1 // = 1 g's of accel = grounded 
 
 
+
 void detect_landing(SPI_HandleTypeDef *hspi){
     static int count = 0;
     float a = getAcceleration(hspi);

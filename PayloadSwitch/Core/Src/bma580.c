@@ -274,15 +274,25 @@ HAL_StatusTypeDef BMA580_Init(void) {
   }
 
   // Writing to extended register map to set GENERIC_INTERRUPT1_1 to correct settings
-  uint8_t data[6];
-  data[0] = 0b00000000; //low byte 0x04
-  data[1] = 0b11100100; //high byte 0x04 2.5g any axis (revert to 0b11101010 for 5g any axis)
+  uint8_t data[14];
+  data[0] = 0b10000000; //low byte 0x04 currently 1.25 g
+  data[1] = 0b11100010; //high byte 0x04 any axis g force (first 12 bytes divided by 512)(revert to 0b11101010 for 5g any axis)
 
   data[2] = 0b00000100; //low 0x05
   data[3] = 0b00010100; //high 0x05 default hysteresis. acc_ref_up set to manual
 
   data[4] = 0b00110010; //low (revert to 01001011 for 1.5 seconds)
   data[5] = 0b11100000; //high 0x06 wait time 0.14s duration 1.5s
+
+  data[6] = 0b01000000; //low 0x07 quiet time default 1.28s (unchanged, burst passes through it)
+  data[7] = 0b00000000; //high 0x07
+
+  data[8] = 0b00000000;  //low 0x08 ref_acc_x = 0 g (manual reference, 2048 LSB/g)
+  data[9] = 0b00000000;  //high 0x08
+  data[10] = 0b00000000; //low 0x09 ref_acc_y = 0 g
+  data[11] = 0b00000000; //high 0x09
+  data[12] = 0b00000000; //low 0x0A ref_acc_z = 0 g (reset default is +1 g)
+  data[13] = 0b00000000; //high 0x0A
 
   // Wait for FEAT_ENG_GP_FLAGS.feat_init_stat to report the feature engine initialised
   status = poll_register(0x52, 0x03, 0x01, BMA580_STATUS_TIMEOUT_MS);
@@ -291,7 +301,7 @@ HAL_StatusTypeDef BMA580_Init(void) {
   }
 
   write_register(0x5E, 0x04);
-  status = burst_write(0x5F, data, 6);
+  status = burst_write(0x5F, data, sizeof(data));
   if (status != HAL_OK) {
     flashLED(1); // Flash Red to indicate initialization failure
     return status;
