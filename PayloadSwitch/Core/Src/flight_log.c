@@ -19,6 +19,21 @@ typedef struct __attribute__((packed)) { //packed means there is no extra bytes 
 _Static_assert(sizeof(recordPacket) == 11, "recordPacket must be 11 bytes"); //this will cause compile fail if its not 11
 
 static uint32_t page = 0; //the current page we are writing to
+
+// Checks for first empty page
+void findFirstPage(SPI_HandleTypeDef *hspi){
+    // For loop goes here 
+    uint8_t pageData[256];
+    for(int i = 0; i < 16384; i++){
+        flashRead(SPI_HandleTypeDef, pageData, PAGE_SIZE, i * PAGE_SIZE);
+
+        if(pageData[0] == 0xFF){
+            page = i;
+            break;
+        }
+    }
+}
+
 static recordPacket buffer[RECORDS_PER_PAGE]; //buffer to hold records before writing to flash
 static uint8_t index = 0; //the number of records currently in the buffer
 
