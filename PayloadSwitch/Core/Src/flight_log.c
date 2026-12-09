@@ -25,7 +25,7 @@ void findFirstPage(SPI_HandleTypeDef *hspi){
     // For loop goes here 
     uint8_t pageData[256];
     for(int i = 0; i < 16384; i++){
-        flashRead(SPI_HandleTypeDef, pageData, PAGE_SIZE, i * PAGE_SIZE);
+        flashRead(hspi, pageData, PAGE_SIZE, i * PAGE_SIZE);
 
         if(pageData[0] == 0xFF){
             page = i;
