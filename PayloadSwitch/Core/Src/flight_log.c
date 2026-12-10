@@ -3,6 +3,7 @@
 #define RECORD_PACKET_SIZE 11 
 #define RECORDS_PER_PAGE (uint8_t)(256 / RECORD_PACKET_SIZE)
 #define TOTAL_PAGES 16384 // 4MB / 256 bytes per page
+#define NEW_LOG_BYTE 0xBB
 #define PAGE_SIZE 256
 #define UART_PAGE_TIMEOUT_MS 100 // a 256-byte page takes ~22ms at 115200 baud
 
@@ -38,6 +39,7 @@ static recordPacket buffer[RECORDS_PER_PAGE]; //buffer to hold records before wr
 static uint8_t index = 0; //the number of records currently in the buffer
 
 static HAL_StatusTypeDef flush_log(SPI_HandleTypeDef *hspi){ //writes the buffer to flash memory
+
     uint32_t addr = page * 256;
     if (page >= TOTAL_PAGES){ //Chip full
         return HAL_ERROR;
@@ -69,7 +71,7 @@ HAL_StatusTypeDef log_record(SPI_HandleTypeDef *hspi, int16_t ax, int16_t ay, in
     index++;
 
     if (index == RECORDS_PER_PAGE){ //if the buffer is full, write it to flash memory
-        HAL_StatusTypeDef status = flush_log(hspi);
+        HAL_StatusTypeDef status = flush__log(hspi);
         if (status != HAL_OK){
             return status;
         }
@@ -78,6 +80,16 @@ HAL_StatusTypeDef log_record(SPI_HandleTypeDef *hspi, int16_t ax, int16_t ay, in
 
     return HAL_OK;
 
+}
+
+HAL_StatusTypeDef markNewFlight(SPI_HandleTypeDef *hspi){ //writes the buffer to flash memory and increments the page counter to mark a new flight
+
+    uint32_t addr = page * 256;
+    uint8_t newPageSync = NEW_LOG_BYTE;
+    HAL_StatusTypeDef status = programPage(hspi, &newPageSync, 1, addr);
+    page++;
+
+    return status;
 }
 
 HAL_StatusTypeDef dump_log(SPI_HandleTypeDef *hspi, UART_HandleTypeDef *huart){ //sends every written page out over UART

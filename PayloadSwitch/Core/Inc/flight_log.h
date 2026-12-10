@@ -13,6 +13,12 @@
 HAL_StatusTypeDef log_record(SPI_HandleTypeDef *hspi, int16_t ax, int16_t ay, int16_t az);
 
 /**
+ * @brief Marks the start of a new flight by writing a special marker to flash memory.
+ * @param hspi Pointer to the SPI handle.
+ * @return HAL_StatusTypeDef Status of the operation.
+ */
+HAL_StatusTypeDef markNewFlight(SPI_HandleTypeDef *hspi);
+/**
  * @brief Sends the logged pages from flash out over UART as raw bytes.
  *
  * Sends whole 256-byte pages starting at page 0, and stops at the first
