@@ -122,6 +122,8 @@ int main(void)
     flashLED(2); // Flash Green to indicate successful initialization
   }
 
+  findFirstPage(&hspi3); // Navigate to the first empty page in flash memory
+
   // Start listening for UART commands. HAL_UART_RxCpltCallback re-arms this after every byte.
   HAL_UART_Receive_IT(&huart1, &uart_rx_byte, 1);
 
