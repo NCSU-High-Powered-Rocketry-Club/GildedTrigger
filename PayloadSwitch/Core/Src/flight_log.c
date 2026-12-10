@@ -22,17 +22,19 @@ _Static_assert(sizeof(recordPacket) == 11, "recordPacket must be 11 bytes"); //t
 static uint32_t page = 0; //the current page we are writing to
 
 // Checks for first empty page
-void findFirstPage(SPI_HandleTypeDef *hspi){
-    // For loop goes here 
-    uint8_t pageData[256];
-    for(int i = 0; i < 16384; i++){
-        flashRead(hspi, pageData, PAGE_SIZE, i * PAGE_SIZE);
+HAL_StatusTypeDef findFirstPage(SPI_HandleTypeDef *hspi){
+    page = TOTAL_PAGES; // assume full until an empty page is found
+    for (uint32_t i = 0; i < TOTAL_PAGES; i++){
+        uint8_t firstByte;
+        HAL_StatusTypeDef status = flashRead(hspi, &firstByte, 1, i * PAGE_SIZE);
+        if (status != HAL_OK) return status;
 
-        if(pageData[0] == 0xFF){
+        if (firstByte == 0xFF){
             page = i;
-            break;
+            return HAL_OK;
         }
     }
+    return HAL_ERROR; // chip full
 }
 
 static recordPacket buffer[RECORDS_PER_PAGE]; //buffer to hold records before writing to flash
@@ -40,7 +42,7 @@ static uint8_t index = 0; //the number of records currently in the buffer
 
 static HAL_StatusTypeDef flush_log(SPI_HandleTypeDef *hspi){ //writes the buffer to flash memory
 
-    uint32_t addr = page * 256;
+    uint32_t addr = page * PAGE_SIZE;
     if (page >= TOTAL_PAGES){ //Chip full
         return HAL_ERROR;
     }
@@ -83,12 +85,14 @@ HAL_StatusTypeDef log_record(SPI_HandleTypeDef *hspi, int16_t ax, int16_t ay, in
 }
 
 HAL_StatusTypeDef markNewFlight(SPI_HandleTypeDef *hspi){ //writes the buffer to flash memory and increments the page counter to mark a new flight
+    if (page >= TOTAL_PAGES) return HAL_ERROR;
 
-    uint32_t addr = page * 256;
+    uint32_t addr = page * PAGE_SIZE;
     uint8_t newPageSync = NEW_LOG_BYTE;
     HAL_StatusTypeDef status = programPage(hspi, &newPageSync, 1, addr);
-    page++;
-
+    if (status == HAL_OK) {
+        page++;
+    }
     return status;
 }
 

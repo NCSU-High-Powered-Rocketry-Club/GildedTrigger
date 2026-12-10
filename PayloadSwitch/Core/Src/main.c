@@ -122,8 +122,12 @@ int main(void)
     flashLED(2); // Flash Green to indicate successful initialization
   }
 
-  findFirstPage(&hspi3); // Navigate to the first empty page in flash memory
-  markNewFlight(&hspi3); // Write a special marker to flash memory to indicate the start of a new flight
+  HAL_StatusTypeDef s1 = findFirstPage(&hspi3); // Navigate to the first empty page in flash memory
+  HAL_StatusTypeDef s2 = markNewFlight(&hspi3); // Write a special marker to flash memory to indicate the start of a new flight
+  if (s1 != HAL_OK || s2 != HAL_OK) {
+    flashLED(1); // Flash Red to indicate error
+    // Handle error
+  }
 
   // Start listening for UART commands. HAL_UART_RxCpltCallback re-arms this after every byte.
   HAL_UART_Receive_IT(&huart1, &uart_rx_byte, 1);
@@ -156,6 +160,7 @@ int main(void)
         HAL_UART_Transmit(&huart1, &reply, 1, 100); // tell the PC the erase is done
         if (reply == ERASE_OK) {
           findFirstPage(&hspi3); // reset the page counter to the first empty page
+          markNewFlight(&hspi3); // write a new flight marker to flash memory
         }
       }
     }

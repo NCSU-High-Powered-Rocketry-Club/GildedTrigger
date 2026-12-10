@@ -34,5 +34,6 @@ HAL_StatusTypeDef dump_log(SPI_HandleTypeDef *hspi, UART_HandleTypeDef *huart);
  * @brief Sets page variable to first empty page
  *
  * @param hspi Pointer to the SPI handle the flash is on.
+ * @return HAL_StatusTypeDef Status of the operation.
  */
-void findFirstPage(SPI_HandleTypeDef *hspi);
+HAL_StatusTypeDef findFirstPage(SPI_HandleTypeDef *hspi);
