@@ -71,7 +71,7 @@ HAL_StatusTypeDef log_record(SPI_HandleTypeDef *hspi, int16_t ax, int16_t ay, in
     index++;
 
     if (index == RECORDS_PER_PAGE){ //if the buffer is full, write it to flash memory
-        HAL_StatusTypeDef status = flush__log(hspi);
+        HAL_StatusTypeDef status = flush_log(hspi);
         if (status != HAL_OK){
             return status;
         }

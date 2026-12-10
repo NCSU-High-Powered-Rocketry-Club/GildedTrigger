@@ -123,6 +123,7 @@ int main(void)
   }
 
   findFirstPage(&hspi3); // Navigate to the first empty page in flash memory
+  markNewFlight(&hspi3); // Write a special marker to flash memory to indicate the start of a new flight
 
   // Start listening for UART commands. HAL_UART_RxCpltCallback re-arms this after every byte.
   HAL_UART_Receive_IT(&huart1, &uart_rx_byte, 1);
@@ -153,6 +154,9 @@ int main(void)
       if (launched == false) {
         uint8_t reply = (ChipErase(&hspi3) == HAL_OK) ? ERASE_OK : ERASE_FAILED;
         HAL_UART_Transmit(&huart1, &reply, 1, 100); // tell the PC the erase is done
+        if (reply == ERASE_OK) {
+          findFirstPage(&hspi3); // reset the page counter to the first empty page
+        }
       }
     }
 
